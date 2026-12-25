@@ -158,7 +158,7 @@ wx.cloud.init({
 球员评分约定：
 - 只有 `matchStatus === "finished"` 的比赛可评分；`ratingSession` 不存在或 `ratingSession.status === "open"` 时开放，其它状态拒绝。
 - 当前实现采用 `matches.ratingSession` 作为内嵌评分开关，没有独立 `match_rating_sessions` 集合。
-- 前端只读取公开摘要与当前用户自己的 `player_ratings`，个人评分查询必须带 `_openid: currentOpenid`。
+- 前端可读取公开摘要。查询本人的单场评分时，通过 `submitPlayerRating` 的 `listMine` 操作，由云函数按当前微信用户的 OpenID 读取 `player_ratings`。
 - `submitPlayerRating` 云函数使用 `cloud.getWXContext().OPENID` 写入，校验出场名单、3 秒/10 秒频率限制，并从 `player_ratings` 源数据重算聚合摘要。
 - 老数据若缺少 `playerStats`，会兼容 `selectedPlayerIds` 判断可评分球员并在评分记录标记 `compatMode`；建议后续补齐技术统计以降低名单误判风险。
 

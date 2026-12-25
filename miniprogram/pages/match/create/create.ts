@@ -277,20 +277,22 @@ Page({
     this.setData({ saving: true });
     wx.showLoading({ title: "处理中...", mask: true });
     try {
-      const payload = Object.assign({}, this.data.form, {
+      const { form, selectedPlayerIds } = this.data;
+      const teamNames = (form.teamNames || []).map((name) => String(name || "").trim()).filter(Boolean);
+      const payload = Object.assign({}, form, {
         _id: this.data.matchId || undefined,
-        teamId: this.data.teamId || this.data.form.teamId || "",
+        teamId: this.data.teamId || form.teamId || "",
         status: "draft",
         isGroupingLocked: false,
-        selectedPlayerIds: this.data.selectedPlayerIds,
-        teamNames: this.data.form.teamNames.map((name: unknown) => String(name || "").trim()).filter(Boolean),
-        grouping: this.data.form.grouping || {
-          teams: this.data.form.teamNames.map((name: unknown) => ({ teamName: String(name || "").trim(), playerIds: [] })),
+        selectedPlayerIds,
+        teamNames,
+        grouping: form.grouping || {
+          teams: teamNames.map((teamName) => ({ teamName, playerIds: [] })),
           lockedAt: null
         },
-        playerStats: (this.data.form.playerStats || []).map((item: Record<string, unknown>) => ({
+        playerStats: (form.playerStats || []).map((item) => ({
           ...item,
-          played: this.data.selectedPlayerIds.includes(item.playerId as string)
+          played: selectedPlayerIds.includes(item.playerId)
         }))
       });
       const matchId = await db.saveMatchDraft(payload);

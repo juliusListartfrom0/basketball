@@ -816,10 +816,13 @@ async function getMatchPlayerRatingSummaries(matchId: string): Promise<any[]> {
 async function getMyMatchRatings(matchId: string, openid: string): Promise<any[]> {
   if (!openid) return []
   try {
-    var res = await col('player_ratings')
-      .where({ matchId: matchId, _openid: openid })
-      .get()
-    return res.data || []
+    const response = await wx.cloud.callFunction({
+      name: 'submitPlayerRating',
+      data: { action: 'listMine', matchId, _envVersion: env.getEnvVersion() }
+    })
+    const result = response.result as { success?: boolean; message?: string; ratings?: any[] } | undefined
+    if (!result?.success) throw new Error(result?.message || '获取我的评分失败')
+    return result.ratings || []
   } catch (err) {
     if (isCollectionMissing(err)) return []
     console.error("获取我的评分失败:", err)

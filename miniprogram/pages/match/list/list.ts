@@ -169,6 +169,7 @@ Page({
 
   async onDelete(e: MatchActionEvent): Promise<void> {
     const id = e.currentTarget.dataset.id;
+    if (!id) return;
     const confirm = await new Promise<boolean>((resolve) => {
       wx.showModal({
         title: "删除比赛",

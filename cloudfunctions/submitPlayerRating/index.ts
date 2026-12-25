@@ -1,3 +1,5 @@
+/// <reference path="../../types/wx-server-sdk/index.d.ts" />
+
 import * as cloud from "wx-server-sdk";
 import envRouter from "../common/env-router";
 import {
@@ -15,6 +17,7 @@ const _ = db.command;
 const { getCollection } = envRouter;
 
 interface SubmitPlayerRatingEvent {
+  action?: "listMine";
   _envVersion?: string;
   matchId?: string;
   playerId?: string;
@@ -114,6 +117,13 @@ export async function main(event: SubmitPlayerRatingEvent): Promise<Record<strin
   const ratingsName = getCollection("player_ratings", envVersion);
 
   try {
+    if (event.action === "listMine") {
+      const matchId = typeof event.matchId === "string" ? event.matchId.trim() : "";
+      if (!matchId) return errorResult("缺少比赛 ID");
+      const response = await db.collection(ratingsName).where({ matchId, _openid: openid }).get();
+      return { success: true, ratings: response.data || [] };
+    }
+
     const input = sanitizeRatingInput(event);
     const matchRes = await db.collection(matchesName).doc(input.matchId).get();
     const match = (matchRes.data || null) as CloudDoc | null;

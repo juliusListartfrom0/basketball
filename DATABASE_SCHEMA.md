@@ -138,7 +138,7 @@
 
 ## 5. player_ratings 球员评分源记录集合
 
-**用途**: 存储用户对单场出场球员的原始评分。所有写入必须通过云函数 `submitPlayerRating`，前端只允许读取当前用户自己的记录。
+**用途**: 存储用户对单场出场球员的原始评分。云函数 `submitPlayerRating` 负责写入及查询本人评分，客户端无法直接访问此集合。
 
 | 字段名 | 类型 | 说明 |
 |--------|------|------|
@@ -163,14 +163,12 @@
 **安全规则**:
 ```json
 {
-  "read": "doc._openid == auth.openid",
-  "create": false,
-  "update": false,
-  "delete": false
+  "read": false,
+  "write": false
 }
 ```
 
-> 前端查询必须带 `_openid: currentOpenid`。若无法获取 OpenID，不读取本集合也不允许提交评分。
+> PostgreSQL Document 插件中为本集合选择 `ADMINONLY`。`listMine` 只按微信运行时提供的 OpenID 查本人评分。缺少 OpenID 时，读取和提交均被拒绝。
 
 ---
 
