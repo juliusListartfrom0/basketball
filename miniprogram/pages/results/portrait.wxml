@@ -1,0 +1,19 @@
+<template name="portrait">
+  <view class="portrait {{player.isMvp ? 'champion' : ''}}">
+    <image wx:if="{{player.avatar}}" class="avatar portrait-image" mode="aspectFill"
+      src="{{player.avatar}}" data-id="{{player.id}}" data-src="{{player.avatar}}"
+      catchtap="previewAvatar" binderror="onAvatarError" role="button"
+      aria-label="放大{{player.nickname}}的头像，长按大图可保存" />
+    <view wx:else class="avatar portrait-image">{{player.initial}}</view>
+    <view wx:if="{{player.isMvp}}" class="mvp-medal" aria-label="曾获比赛最佳球员">MVP</view>
+  </view>
+</template>
+
+<template name="metrics">
+  <view class="measurements">
+    <view wx:for="{{metrics}}" wx:key="label" class="measurement">
+      <view class="measure-value">{{item.value}}<text wx:if="{{item.unit}}" class="measure-unit">{{item.unit}}</text></view>
+      <view class="measure-label">{{item.label}}</view>
+    </view>
+  </view>
+</template>

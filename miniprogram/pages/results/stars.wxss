@@ -1,0 +1,22 @@
+page { background: var(--background); }
+.between, .inline, .segmented { display: flex; align-items: center; }
+.between { justify-content: space-between; }
+.inline { gap: 12rpx; }
+.strong { font-weight: 650; }
+.muted { font-size: 24rpx; color: var(--light-text); font-weight: 400; }
+.segmented { padding: 6rpx; background: #e5edfa; border-radius: 20rpx; }
+.segmented view { padding: 0 22rpx; border-radius: 16rpx; line-height: 66rpx; color: var(--light-text); font-size: 25rpx; }
+.segmented .active { color: var(--primary-color); font-weight: 650; background: #fff; box-shadow: 0 2rpx 7rpx #19366414; }
+.stars { white-space: nowrap; letter-spacing: 2rpx; color: #f5bc35; font: 32rpx/1 "PingFang SC", sans-serif; }
+.unlit { color: #dde5ef; }
+.cap-label { border-radius: 10rpx; background: var(--primary-color); color: white; font-size: 21rpx; padding: 3rpx 10rpx; white-space: nowrap; }
+.match-star { background: #edf4ff; border-radius: 24rpx; padding: 26rpx; }
+.star-rating { color: #103ca9; margin: 12rpx 0; font-size: 40rpx; font-weight: 700; }
+.star-rating .stars { font-size: 43rpx; }
+.note { margin-top: 22rpx; color: var(--light-text); font-size: 24rpx; line-height: 1.6; }
+.clock, .pin { border: 3rpx solid currentColor; width: 21rpx; height: 21rpx; border-radius: 50%; position: relative; margin-right: 10rpx; flex: none; }
+.clock::before { content: ""; position: absolute; top: 3rpx; left: 9rpx; height: 8rpx; width: 5rpx; border-left: 2rpx solid currentColor; border-bottom: 2rpx solid currentColor; }
+.pin { width: 17rpx; height: 17rpx; border-bottom-left-radius: 0; transform: rotate(-45deg); margin-top: -4rpx; }
+.pin::before { content: ""; position: absolute; top: 6rpx; left: 6rpx; width: 5rpx; height: 5rpx; border-radius: 50%; background: currentColor; }
+.separator { opacity: .45; margin: 0 20rpx; }
+.meta { display: flex; align-items: center; font-size: 24rpx; }

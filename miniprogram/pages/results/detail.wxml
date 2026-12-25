@@ -1,0 +1,74 @@
+<view wx:if="{{loading}}" class="status">正在加载比赛…</view>
+<view wx:elif="{{error}}" class="status">
+  <view>比赛详情加载失败</view><button class="retry" bindtap="retry">重新加载</button>
+</view>
+<view wx:elif="{{!match}}" class="status">这场比赛暂无可查询的赛果</view>
+<block wx:else>
+  <view class="intro">
+    <view class="match-meta">
+      <text>{{match.date || '日期未记录'}}</text>
+      <text class="finished">已结束</text>
+    </view>
+    <view class="scoreboard">
+      <text class="team-name">{{match.homeName}}</text>
+      <text class="score">{{match.scoreHome}} : {{match.scoreAway}}</text>
+      <text class="team-name">{{match.awayName}}</text>
+    </view>
+    <view class="score-label">总比分</view>
+    <navigator wx:if="{{match.mvp}}" class="match-award" hover-class="row-active" url="/pages/results/player?id={{match.mvp.id}}">
+      <text class="match-mvp">本场 MVP</text>
+      <text class="award-name">{{match.mvp.label}}</text>
+      <view class="award-stats">
+        <text>{{match.mvp.values[0].label}} 分</text>
+        <text>{{match.mvp.values[1].label}} 篮板</text>
+        <text>{{match.mvp.values[2].label}} 助攻</text>
+      </view>
+      <view class="arrow" aria-hidden="true"></view>
+    </navigator>
+  </view>
+  <view class="rows">
+    <view class="section">
+      <view class="section-title">分节比分</view>
+      <block wx:if="{{match.quarters.length}}">
+        <scroll-view scroll-x>
+          <view class="quarter-table">
+            <view class="quarter-column quarter-name">
+              <text class="table-header">队伍</text><text>{{match.homeName}}</text><text>{{match.awayName}}</text>
+            </view>
+            <view wx:for="{{match.quarters}}" wx:key="number" class="quarter-column">
+              <text class="table-header">第{{item.number}}节</text><text>{{item.home}}</text><text>{{item.away}}</text>
+            </view>
+            <view class="quarter-column quarter-total">
+              <text class="table-header">总分</text><text>{{match.scoreHome}}</text><text>{{match.scoreAway}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </block>
+      <view wx:else class="section-empty">暂无分节比分</view>
+    </view>
+    <view class="section">
+      <view class="section-title">球员技术统计</view>
+      <view wx:if="{{match.groups.length}}" class="player-row table-header">
+        <text class="stat-player">球员</text><text>得分</text><text>篮板</text><text>助攻</text><text>抢断</text><text>盖帽</text><text></text>
+      </view>
+      <view wx:else class="section-empty">暂无球员技术统计</view>
+      <view wx:for="{{match.groups}}" wx:key="side" wx:for-item="group">
+        <view wx:if="{{group.name}}" class="team-heading">{{group.name}}</view>
+        <block wx:for="{{group.players}}" wx:key="number">
+          <navigator wx:if="{{item.id}}" id="player-{{item.id}}" class="player-row stat-row link-row" hover-class="row-active" url="/pages/results/player?id={{item.id}}">
+            <view class="stat-player">
+              <text>{{item.label}}</text>
+              <text wx:if="{{item.isMatchMvp}}" class="match-mvp" aria-label="本场最佳球员">MVP</text>
+            </view>
+            <text wx:for="{{item.values}}" wx:for-item="value" wx:key="key">{{value.label}}</text>
+            <view class="arrow" aria-hidden="true"></view>
+          </navigator>
+          <view wx:else class="player-row stat-row">
+            <text class="stat-player">{{item.label}}</text>
+            <text wx:for="{{item.values}}" wx:for-item="value" wx:key="key">{{value.label}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+</block>

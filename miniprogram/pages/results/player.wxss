@@ -1,0 +1,21 @@
+@import "./portrait.wxss";
+@import "./stars.wxss";
+.upcoming { margin-top: 24rpx; background: white; padding: 12rpx; border-radius: 26rpx; }
+.all-stars { padding: 20rpx 16rpx 10rpx; color: var(--primary-color); font-size: 26rpx; font-weight: 600; }
+
+.player-intro { display: flex; align-items: center; gap: 36rpx; padding: 12rpx 10rpx 42rpx; }
+.player-intro .portrait { width: 156rpx; height: 156rpx; }
+.player-intro .portrait-image { font-size: 56rpx; }
+.player-intro .mvp-medal { font-size: 26rpx; line-height: 36rpx; padding: 0 20rpx; }
+.player-position { margin-top: 6rpx; color: var(--primary-color); font-weight: 600; }
+.avatar-tip { margin-top: 12rpx; color: var(--light-text); font-size: 24rpx; }
+.measurements { padding: 24rpx 0; background: #fff; border-radius: 20rpx; text-align: center; }
+.measurement + .measurement { border-left: 1rpx solid var(--line); }
+.measure-value { font-size: 44rpx; }
+.measure-label { font-size: 24rpx; }
+.player-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.history-row { padding: 22rpx 8rpx; border-bottom: 1rpx solid var(--line); }
+.history-game { display: grid; grid-template-columns: minmax(0, 1fr) auto 16rpx; gap: 16rpx; align-items: center; margin: 12rpx 0; font-weight: 600; }
+.history-score { font-size: 32rpx; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.history-meta { color: var(--light-text); font-size: 24rpx; }
+.history-date { display: flex; align-items: center; gap: 16rpx; }

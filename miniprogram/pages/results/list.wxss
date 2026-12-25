@@ -1,0 +1,28 @@
+@import "./stars.wxss";
+.intro { padding: 28rpx 32rpx 22rpx; }
+.intro + .rows { padding-bottom: 8rpx; }
+.date-group { margin-top: 16rpx; }
+.date-label { padding: 22rpx 24rpx 0; color: var(--light-text); font-size: 26rpx; font-weight: 600; }
+.result-card { margin-bottom: 16rpx; background: #fff; border-radius: 20rpx; overflow: hidden; }
+.result-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(114rpx, auto) minmax(0, 1fr) 16rpx;
+  align-items: center;
+  gap: 20rpx;
+  min-height: 88rpx;
+  padding: 10rpx 24rpx;
+}
+.away-name { text-align: right; }
+.result-score { text-align: center; font: 700 48rpx/1.25 "DIN Alternate", "PingFang SC", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.winner { color: var(--primary-color); }
+.result-mvp {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 14rpx 24rpx;
+  min-height: 68rpx;
+  border-top: 1rpx solid var(--line);
+}
+.result-avatar { width: 62rpx; height: 62rpx; box-shadow: 0 0 0 3rpx #f5c451; }
+.winner-name { min-width: 0; overflow-wrap: anywhere; font: 600 28rpx/1.4 "PingFang SC", sans-serif; }
+.result-mvp .arrow { flex: none; margin-left: auto; margin-right: 5rpx; }

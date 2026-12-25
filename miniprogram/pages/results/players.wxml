@@ -1,0 +1,39 @@
+<import src="./portrait.wxml" />
+<view class="intro">
+  <view class="between">
+    <view class="page-title">球员</view>
+    <view wx:if="{{game}}" class="segmented">
+      <view role="button" bindtap="changeRoster" data-type="all" class="{{!scheduled ? 'active' : ''}}">全部球员</view>
+      <view role="button" bindtap="changeRoster" data-type="scheduled" class="{{scheduled ? 'active' : ''}}">{{game.shortDate}}</view>
+    </view>
+  </view>
+  <button wx:if="{{scheduleError}}" class="retry" bindtap="loadSchedule">重新加载赛程</button>
+  <view wx:if="{{!scheduled}}" class="search-bar">
+    <view class="search-icon" aria-hidden="true"></view>
+    <input class="search-input" type="text" value="{{search}}" maxlength="40" bindinput="onSearch" placeholder="搜索球员昵称" confirm-type="search" />
+    <button wx:if="{{search}}" class="search-clear" aria-label="清空搜索" bindtap="clearSearch">×</button>
+  </view>
+</view>
+<view wx:if="{{scheduled}}" class="rows"><star-roster class="game-roster" game="{{game}}" /></view>
+<view wx:else class="rows">
+  <view wx:for="{{players}}" wx:key="id" class="roster-row">
+    <template is="portrait" data="{{player: item}}" />
+    <navigator id="roster-{{item.id}}" class="roster-text" hover-class="row-active" url="/pages/results/player?id={{item.id}}">
+      <view class="roster-heading">
+        <view class="roster-name">{{item.nickname}}</view>
+        <text class="position {{item.position ? '' : 'unfilled'}}">{{item.positionLabel}}</text>
+        <view class="arrow" aria-hidden="true"></view>
+      </view>
+      <template is="metrics" data="{{metrics: item.metrics}}" />
+    </navigator>
+  </view>
+  <view wx:if="{{loading}}" class="status">正在加载球员…</view>
+  <view wx:elif="{{error}}" class="status">
+    <view>球员加载失败</view><button class="retry" bindtap="retry">重新加载</button>
+  </view>
+  <view wx:elif="{{!players.length && nextOffset === null}}" class="status">
+    <view>{{search ? '未找到相关球员' : '暂无球员'}}</view>
+    <button wx:if="{{search}}" class="retry" bindtap="clearSearch">清空搜索</button>
+  </view>
+  <button wx:elif="{{nextOffset !== null}}" class="retry more" bindtap="loadMore">加载更多</button>
+</view>

@@ -1,0 +1,45 @@
+<view wx:if="{{loading}}" class="status">正在加载比赛…</view>
+<view wx:elif="{{error}}" class="status">加载失败<button class="retry" bindtap="load">重新加载</button></view>
+<view wx:elif="{{!game}}" class="status">该场赛前名单已不可用<navigator class="retry" open-type="switchTab" url="/pages/results/list">返回比赛</navigator></view>
+<view class="rows" wx:else>
+  <view class="card">
+    <view class="inline">
+      <view class="calendar"><text>{{game.day}}</text>{{game.month}} 月</view>
+      <view class="grow">
+        <view class="between"><text class="heading">{{game.title}}</text><text class="tag">未开始</text></view>
+        <view class="muted">{{game.dateLabel}}　{{game.weekday}}</view>
+      </view>
+    </view>
+    <view class="meta"><view class="clock"></view>{{game.time || '时间待定'}}<text class="separator"> | </text><view class="pin"></view>{{game.location || '场馆待定'}}</view>
+  </view>
+  <view class="tabs">
+    <view wx:for="{{tabs}}" wx:key="*this" class="tab {{index === tab ? 'selected' : ''}}" role="button" bindtap="tabChange" data-tab="{{index}}">{{item}}</view>
+  </view>
+  <view hidden="{{tab !== 0}}"><star-roster class="game-roster" game="{{game}}" /></view>
+  <block wx:if="{{tab === 1}}">
+    <view class="card">
+      <view class="between"><text class="heading">本场队长</text><text class="tag grey">待分组</text></view>
+      <star-roster game="{{game}}" mode="captains" />
+    </view>
+    <view class="card">
+      <view class="between"><text class="heading">名单确认中</text><view role="button" class="link" bindtap="tabChange" data-tab="0">查看 {{game.candidates.length}} 人　›</view></view>
+      <view class="step"><text class="num current">✓</text><view class="grow">候选星级已公布<view class="copy">{{game.distribution}}。</view></view></view>
+      <view class="step"><text class="num current">2</text><view class="grow">确认正选与候补<view class="copy">按报名及背靠背规则，从 {{game.candidates.length}} 人中确认 {{game.capacity}} 名正选和 {{game.reserve}} 名候补。</view></view></view>
+      <view class="step"><text class="num">3</text><view class="grow">队长选人<view class="copy">根据正式名单重新核星，再由队长选人。选人顺序待定。</view></view></view>
+      <view class="link" role="button" bindtap="tabChange" data-tab="2">查看选人规则　›</view>
+    </view>
+  </block>
+  <block wx:if="{{tab === 2}}">
+    <view class="card">
+      <view class="muted">场上五人合计</view>
+      <view class="limits"><view><text>≤ 17 星</text>第一至第四节</view><view><text>≤ 19 星</text>第五节</view></view>
+    </view>
+    <view class="card rules">
+      <view>五节总分制<view class="copy">每节 20 分钟。每节每超 1 星，给对方加 6 分。非故意、及时纠正且未得利，可免罚。</view></view>
+      <view>20 人正选<view class="copy">每队 10 人。自愿队长模式下，含队长在内，每队四、五星共 4 人，二、三星共 6 人。</view></view>
+      <view>选人顺序<view class="copy">星级低的队长先选，同星时综合分较低者先选。先选方为 A，按 A → B → B → A 循环选人。</view></view>
+      <view>仅限本场<view class="copy">正式名单确定后重新核星，按最终公示名单分组。</view></view>
+    </view>
+    <view class="note">依据《早鸟规则》2024.08.01 版，第 4–8 页。</view>
+  </block>
+</view>

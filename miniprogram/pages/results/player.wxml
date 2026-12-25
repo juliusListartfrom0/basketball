@@ -1,0 +1,46 @@
+<import src="./portrait.wxml" />
+<import src="./stars.wxml" />
+<view wx:if="{{loading}}" class="status">正在加载球员…</view>
+<view wx:elif="{{error}}" class="status">
+  <view>球员档案加载失败</view><button class="retry" bindtap="retry">重新加载</button>
+</view>
+<view wx:elif="{{!profile}}" class="status">暂无可查看的球员档案</view>
+<block wx:else>
+  <view class="intro">
+    <view class="player-intro">
+      <template is="portrait" data="{{player: profile}}" />
+      <view class="player-info">
+        <view class="page-title">{{profile.nickname}}</view>
+        <view class="player-position">{{profile.positionLabel}}</view>
+        <view wx:if="{{profile.avatar}}" class="avatar-tip">点头像放大，长按大图保存</view>
+      </view>
+    </view>
+    <template is="metrics" data="{{metrics: profile.metrics}}" />
+    <button wx:if="{{scheduleError}}" class="retry" bindtap="loadSchedule">重新加载赛前名单</button>
+    <view wx:for="{{entries}}" wx:key="id" class="upcoming" data-id="{{item.id}}" role="button" bindtap="openGame" hover-class="row-active">
+      <template is="match-star" data="{{game:item,player:item.player}}" />
+      <view class="all-stars">查看本场全部星级　›</view>
+    </view>
+  </view>
+  <view class="rows section">
+    <view class="section-title">参赛记录</view>
+    <view wx:for="{{matches}}" wx:key="id" id="match-{{item.id}}" class="history-row" hover-class="row-active" bindtap="openMatch" role="button" data-id="{{item.id}}">
+      <view class="history-meta history-date">
+        <text>{{item.date || '日期未记录'}}</text>
+        <text wx:if="{{item.isMatchMvp}}" class="match-mvp">本场 MVP</text>
+      </view>
+      <view class="history-game">
+        <view class="team-name">{{item.homeName}} vs {{item.awayName}}</view>
+        <view class="history-score">{{item.scoreHome}} : {{item.scoreAway}}</view>
+        <view class="arrow" aria-hidden="true"></view>
+      </view>
+      <view class="history-meta">{{item.statLine}}</view>
+    </view>
+    <view wx:if="{{historyLoading}}" class="status">正在加载参赛记录…</view>
+    <view wx:elif="{{historyError}}" class="status">
+      <view>参赛记录加载失败</view><button class="retry" bindtap="loadMore">重新加载</button>
+    </view>
+    <view wx:elif="{{!matches.length && nextOffset === null}}" class="section-empty">暂无可查询的参赛记录</view>
+    <button wx:elif="{{nextOffset !== null}}" class="retry more" bindtap="loadMore">加载更多</button>
+  </view>
+</block>

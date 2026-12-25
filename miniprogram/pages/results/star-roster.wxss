@@ -1,0 +1,47 @@
+@import "./stars.wxss";
+.hero { background: linear-gradient(114deg,#103fc6,#1652f0 57%,#2171f9); color: white; border-radius: 38rpx; position: relative; overflow: hidden; margin-bottom: 22rpx; box-shadow: 0 12rpx 32rpx #1652f01a; }
+.court { position: absolute; width: 115%; height: 100%; transform: rotate(-19deg); top: -14%; right: -16%; opacity: .14; }
+.hero-body { position: relative; padding: 32rpx; }
+.pending { font-size: 23rpx; font-weight: 600; border-radius: 32rpx; padding: 6rpx 18rpx; background: #ffffff20; border: 1rpx solid #ffffff50; }
+.pending::before { content: ""; background: #a6ffcd; display: inline-block; height: 12rpx; width: 12rpx; border-radius: 100%; margin-right: 9rpx; vertical-align: 3rpx; }
+.date { font: 700 54rpx/1.2 "DIN Alternate","PingFang SC",sans-serif; margin-top: 12rpx; }
+.date text { font-size: 27rpx; }
+.versus { display: flex; align-items: center; justify-content: space-around; margin: 26rpx 0; }
+.boss { display: flex; align-items: center; flex: 1; min-width: 0; flex-direction: column; }
+.face { height: 82rpx; width: 82rpx; }
+.boss .face { box-sizing: border-box; border: 6rpx solid white; width: 148rpx; height: 148rpx; box-shadow: 0 8rpx 16rpx #002a7f30; font-size: 54rpx; }
+.badge { margin-top: -20rpx; color: white; background: #142d64; padding: 3rpx 14rpx; font-size: 20rpx; border-radius: 10rpx; position: relative; }
+.boss-name { margin: 8rpx 0; font-size: 33rpx; font-weight: 650; }
+.vs { font: italic 700 70rpx/1 "DIN Alternate","PingFang SC",sans-serif; margin-top: -34rpx; }
+.meta { justify-content: center; }
+.open { background: white; padding: 0 26rpx; min-height: 88rpx; color: var(--primary-color); margin-top: 28rpx; border-radius: 22rpx; }
+.filters { position: sticky; top: 0; background: var(--background); padding: 24rpx 0 12rpx; z-index: 1; }
+.star-search { background: #fff; border: 2rpx solid var(--line); padding: 0 20rpx; border-radius: 20rpx; display: flex; align-items: center; }
+.magnify { width: 22rpx; height: 22rpx; border: 3rpx solid #71829c; border-radius: 50%; position: relative; margin-right: 20rpx; }
+.magnify::after { content: ""; background: #71829c; width: 12rpx; height: 3rpx; bottom: -4rpx; right: -8rpx; position: absolute; transform: rotate(45deg); }
+.star-search input { flex: 1; height: 78rpx; }
+.clear, .close { font-size: 40rpx; width: 74rpx; line-height: 74rpx; text-align: center; }
+.tiers { display: flex; gap: 10rpx; margin-top: 16rpx; }
+.tier { flex: 1; display: flex; justify-content: center; align-items: center; height: 76rpx; font-weight: 650; background: white; border: 1rpx solid var(--line); border-radius: 18rpx; font-size: 26rpx; }
+.tier text { margin-left: 10rpx; font-size: 22rpx; opacity: .8; font-weight: 400; }
+.chosen { color: white; background: var(--primary-color); border-color: var(--primary-color); }
+.roster-info { font-size: 24rpx; color: var(--light-text); }
+.help { color: #265ab2; padding: 20rpx 0 20rpx 14rpx; }
+.star-rows { padding: 0 24rpx; border: 1rpx solid var(--line); border-radius: 28rpx; background: white; }
+.candidate, .identity { display: flex; align-items: center; min-height: 126rpx; gap: 18rpx; }
+.candidate + .candidate { border-top: 1rpx solid #edf2f8; }
+.candidate-name { min-width: 0; flex: 1; font-size: 29rpx; overflow-wrap: anywhere; }
+.candidate-name .muted { margin-top: 4rpx; }
+.rating { text-align: right; }
+.rating .muted { font-size: 22rpx; }
+.candidate .arrow { border-color: #8595ac; }
+.shade { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(9,25,51,.36); z-index: 10; }
+.sheet { position: fixed; z-index: 11; left: 0; right: 0; bottom: 0; max-height: 84%; overflow-y: auto; background: white; padding: 24rpx 38rpx calc(42rpx + env(safe-area-inset-bottom)); border-radius: 46rpx 46rpx 0 0; }
+.sheet::before { content:""; display: block; width: 74rpx; height: 8rpx; border-radius: 10rpx; margin: 0 auto 20rpx; background:#d9e2ee; }
+.sheet-title { font-size: 36rpx; font-weight: 700; }
+.identity { margin: 30rpx 0; gap: 26rpx; }
+.identity .face { width: 144rpx; height: 144rpx; }
+.close { background: #f1f5fb; border-radius: 50%; }
+.primary { width: 100% !important; margin: 30rpx 0 0; padding: 0; background: var(--primary-color); color: white; border-radius: 24rpx; font-size: 28rpx; line-height: 92rpx; }
+.primary::after { border: none; }
+.explain { line-height: 1.7; margin: 22rpx 0; }

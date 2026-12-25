@@ -1,0 +1,92 @@
+<import src="./stars.wxml" />
+<template name="portrait-mini">
+  <image wx:if="{{p.avatar && broken[p.id] !== 'initial'}}" class="avatar face" src="{{broken[p.id] || p.avatar}}" mode="aspectFill" data-id="{{p.id}}" data-src="{{broken[p.id] || p.avatar}}" binderror="avatarError" />
+  <view wx:else class="avatar face">{{p.initial}}</view>
+</template>
+<template name="duel">
+  <view class="versus">
+    <block wx:for="{{game.captains}}" wx:key="id">
+      <text wx:if="{{index === 1}}" class="vs">VS</text>
+      <view class="boss" role="button" data-id="{{item.id}}" bindtap="showPlayer">
+        <template is="portrait-mini" data="{{p:item,broken:broken}}" />
+        <text class="badge">队长</text>
+        <text class="boss-name">{{item.nickname}}</text>
+        <template is="stars" data="{{player:item}}" />
+      </view>
+    </block>
+    <text wx:if="{{!game.captains.length}}">队长待确定</text>
+  </view>
+</template>
+<block wx:if="{{game}}">
+  <view wx:if="{{mode === 'hero'}}" class="hero">
+    <image class="court" src="/images/court.svg" mode="aspectFill" />
+    <view class="hero-body">
+      <view class="between"><text class="strong">{{first ? '下一场 · ' : ''}}{{game.title}}</text><text class="pending">未开始</text></view>
+      <navigator class="date" url="/pages/results/scheduled?id={{game.id}}">{{game.dateLabel}} <text>{{game.weekday}}</text></navigator>
+      <template is="duel" data="{{game:game,broken:broken}}" />
+      <view class="meta"><view class="clock"></view>{{game.time || '时间待定'}}<text class="separator"> | </text><view class="pin"></view>{{game.location || '场馆待定'}}</view>
+      <navigator class="open between" url="/pages/results/scheduled?id={{game.id}}" hover-class="row-active">
+        <text class="strong">查看本场星级</text><view class="inline"><text class="muted">{{game.candidates.length}} 人候选</text><text>→</text></view>
+      </navigator>
+    </view>
+  </view>
+  <template wx:elif="{{mode === 'captains'}}" is="duel" data="{{game:game,broken:broken}}" />
+  <block wx:else>
+    <view class="filters">
+      <view class="star-search">
+        <view class="magnify"></view>
+        <input placeholder="搜索球员昵称" type="text" maxlength="40" confirm-type="search" value="{{term}}" bindinput="search" />
+        <view wx:if="{{term}}" class="clear" bindtap="clear" role="button" aria-label="清空搜索">×</view>
+      </view>
+      <view class="tiers">
+        <view wx:for="{{game.tiers}}" wx:key="stars" class="tier {{tier === item.stars ? 'chosen' : ''}}" data-tier="{{item.stars}}" bindtap="selectTier" role="button" aria-label="{{item.label}} {{item.count}}人">
+          {{item.label}}<text>{{item.count}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="between roster-info">
+      <text wx:if="{{term || tier}}">找到 {{visible.length}} 人</text>
+      <text wx:else>{{game.candidates.length}} 人候选 · 正选 {{game.capacity}} 席 · 候补 {{game.reserve}} 席</text>
+      <view bindtap="showHelp" role="button" class="help">星级说明</view>
+    </view>
+    <view class="star-rows">
+      <view wx:for="{{visible}}" wx:key="id" class="candidate" bindtap="showPlayer" data-id="{{item.id}}" hover-class="row-active" role="button">
+        <template is="portrait-mini" data="{{p:item,broken:broken}}" />
+        <view class="candidate-name">
+          <view class="inline"><text class="strong">{{item.nickname}}</text><text wx:if="{{item.captain}}" class="cap-label">队长</text></view>
+          <view class="muted">{{item.positionLabel}}<text wx:if="{{item.position}}"> · {{item.position}}</text></view>
+        </view>
+        <view class="rating"><template is="stars" data="{{player:item}}"/><view class="muted">{{item.stars}} 星</view></view>
+        <view class="arrow"></view>
+      </view>
+      <view wx:if="{{!visible.length}}" class="status">没有符合条件的球员<button class="retry" bindtap="reset">清除筛选</button></view>
+    </view>
+    <view class="note">本场星级仅用于选人及上场限星。候补人选待确认。</view>
+  </block>
+
+  <block wx:if="{{selected || help}}">
+    <view class="shade" catchtouchmove="blockScroll" bindtap="close"></view>
+    <view class="sheet" role="dialog">
+      <view class="between"><text class="sheet-title">{{help ? '星级说明' : '本场球员'}}</text><view class="close" role="button" aria-label="关闭" bindtap="close">×</view></view>
+      <block wx:if="{{selected}}">
+        <view class="identity">
+          <template is="portrait-mini" data="{{p:selected,broken:broken}}" />
+          <view class="candidate-name">
+            <view class="inline"><text class="sheet-title">{{selected.nickname}}</text><text wx:if="{{selected.isMvp}}" class="match-mvp">历史 MVP</text></view>
+            <view class="muted">{{selected.positionLabel}}<text wx:if="{{selected.position}}"> · {{selected.position}}</text></view>
+            <view class="muted"><text wx:if="{{selected.height}}">{{selected.height}} cm　</text><text wx:if="{{selected.weight}}">{{selected.weight}} kg</text></view>
+          </view>
+        </view>
+        <template is="match-star" data="{{game:game,player:selected}}"/>
+        <view class="note">星级用于本场分组和上场限星，与赛后评分分开记录。</view>
+        <button class="primary" bindtap="profile">查看球员档案　→</button>
+      </block>
+      <block wx:else>
+        <view class="note">{{game.dateLabel}} · {{game.title}}</view>
+        <view class="explain">星级分为二至五星，仅用于本场分组和上场限星。历史 MVP 徽章与本场星级独立展示。</view>
+        <view class="explain">本场有 {{game.candidates.length}} 人候选，正选 {{game.capacity}} 席。按报名及背靠背规则确定候补，确认正选后重新核星。</view>
+        <button class="primary" bindtap="close">知道了</button>
+      </block>
+    </view>
+  </block>
+</block>

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "我的篮球",
+  "enablePullDownRefresh": true,
+  "usingComponents": { "star-roster": "./star-roster" },
+  "backgroundColor": "#F4F8FF"
+}

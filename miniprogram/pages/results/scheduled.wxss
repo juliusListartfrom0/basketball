@@ -1,0 +1,23 @@
+@import "./stars.wxss";
+.card { padding: 28rpx; border-radius: 28rpx; margin-top: 26rpx; background: white; border: 1rpx solid #e5ecf6; }
+.calendar { flex: none; width: 108rpx; padding: 14rpx 0; background: #eaf1ff; color: var(--primary-color); border-radius: 22rpx; margin-right: 12rpx; text-align: center; font-size: 22rpx; }
+.calendar text { display: block; font: 700 48rpx/1.1 "DIN Alternate","PingFang SC",sans-serif; }
+.grow { flex: 1; min-width: 0; }
+.grow .muted { margin-top: 8rpx; }
+.heading { font-weight: 700; font-size: 34rpx; }
+.tag { border-radius: 12rpx; padding: 6rpx 14rpx; font-size: 22rpx; font-weight: 650; background: #eaf1ff; color: var(--primary-color); }
+.grey { color: var(--light-text); background: var(--background); }
+.meta { border-top: 1rpx solid var(--line); margin-top: 18rpx; padding-top: 18rpx; color: var(--light-text); }
+.tabs { display: flex; border-bottom: 1rpx solid var(--line); padding-top: 10rpx; }
+.tab { flex: 1; text-align: center; line-height: 90rpx; color: var(--light-text); }
+.selected { color: var(--primary-color); font-weight: bold; }
+.selected::after { display: block; content:""; width: 80rpx; height: 6rpx; background: var(--primary-color); margin: -6rpx auto 0; border-radius: 6rpx; }
+.step { display: flex; gap: 20rpx; padding: 22rpx 0 10rpx; font-weight: 650; }
+.num { width: 44rpx; height: 44rpx; line-height: 44rpx; background: #eff3fb; text-align: center; border-radius: 50%; }
+.current { background: var(--primary-color); color: white; }
+.link { padding: 14rpx 0; font-weight: 600; color: var(--primary-color); font-size: 26rpx; }
+.copy { color: var(--light-text); font-size: 25rpx; margin-top: 8rpx; font-weight: 400; line-height: 1.6; }
+.limits { display: flex; justify-content: space-around; margin: 16rpx 0; text-align: center; font-size: 24rpx; }
+.limits text { color: var(--primary-color); font-size: 44rpx; display: block; font-weight: 700; }
+.rules > view { font-weight: 650; padding: 18rpx 0; }
+.rules > view + view { border-top: 1rpx solid var(--line); }

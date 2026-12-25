@@ -1,0 +1,13 @@
+<template name="stars">
+  <view class="stars" aria-label="{{player.stars}}星"><text>{{player.gold}}</text><text class="unlit">{{player.grey}}</text></view>
+</template>
+<template name="match-star">
+  <view class="match-star">
+    <view class="between">
+      <view class="inline"><text class="strong">本场星级</text><text wx:if="{{player.captain}}" class="cap-label">队长</text></view>
+      <text class="muted">{{game.dateLabel}}</text>
+    </view>
+    <view class="inline star-rating"><template is="stars" data="{{player:player}}"/><text>{{player.stars}} 星</text></view>
+    <view class="muted">{{game.title}} · {{player.captain ? '已确定担任队长' : '候选名单，正选待确认'}}</view>
+  </view>
+</template>

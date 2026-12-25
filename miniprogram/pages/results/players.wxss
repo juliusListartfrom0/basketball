@@ -1,0 +1,40 @@
+@import "./portrait.wxss";
+@import "./stars.wxss";
+
+page { background: var(--background); }
+.intro { padding-bottom: 24rpx; }
+.rows { padding: 0 24rpx 32rpx; }
+.search-bar { display: flex; align-items: center; min-height: 84rpx; margin-top: 22rpx; padding-left: 20rpx; gap: 18rpx; border: 1rpx solid var(--line); border-radius: 12rpx; background: #fff; }
+.search-icon { width: 20rpx; height: 20rpx; border-radius: 50%; border: 2rpx solid var(--light-text); position: relative; }
+.search-icon::after { content: ""; position: absolute; width: 10rpx; height: 2rpx; background: var(--light-text); transform: rotate(45deg); right: -7rpx; bottom: -3rpx; }
+.search-input { flex: 1; min-width: 0; font-size: 28rpx; }
+.search-clear { padding: 0; width: 86rpx; height: 82rpx; margin: 0; border: 0; background: transparent; color: var(--light-text); font-size: 40rpx; line-height: 82rpx; }
+.search-clear::after { border: 0; }
+.roster-row {
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+  padding-left: 28rpx;
+  margin-bottom: 16rpx;
+  border-radius: 22rpx;
+  background: #fff;
+  overflow: hidden;
+}
+.roster-text { flex: 1; min-width: 0; padding: 22rpx 24rpx 22rpx 0; }
+.roster-heading { display: flex; align-items: center; gap: 14rpx; margin-bottom: 14rpx; }
+.roster-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 600 32rpx/1.35 "PingFang SC", sans-serif;
+}
+.position {
+  flex: none;
+  padding: 4rpx 12rpx;
+  color: var(--primary-color);
+  background: var(--background);
+  font-size: 22rpx;
+  font-weight: 600;
+  border-radius: 8rpx;
+}
+.unfilled { color: var(--light-text); font-weight: 400; }
+.roster-heading .arrow { flex: none; margin-left: auto; margin-right: 6rpx; }

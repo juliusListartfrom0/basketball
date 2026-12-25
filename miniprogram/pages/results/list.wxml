@@ -1,0 +1,42 @@
+<view class="intro between">
+  <view class="page-title">比赛</view>
+  <view class="segmented">
+    <view wx:for="{{filters}}" wx:key="*this" role="button" class="{{index === filter ? 'active' : ''}}" bindtap="changeFilter" data-index="{{index}}">{{item}}</view>
+  </view>
+</view>
+<view class="rows" wx:if="{{filter !== 2}}">
+  <star-roster wx:for="{{games}}" wx:key="id" class="fixture" id="fixture-{{item.id}}" game="{{item}}" mode="hero" first="{{index === 0}}" />
+  <view wx:if="{{scheduleLoading && !games.length}}" class="status">正在加载赛程…</view>
+  <view wx:elif="{{scheduleError}}" class="status">赛程加载失败<button class="retry" bindtap="loadSchedule">重新加载</button></view>
+  <view wx:elif="{{!games.length && filter === 1}}" class="status">暂无未开始的比赛</view>
+</view>
+<view class="rows" wx:if="{{filter !== 1}}">
+  <view class="between"><text class="section-title">历史赛果</text><text wx:if="{{matches.length && nextOffset === null}}" class="muted">共 {{matches.length}} 场</text></view>
+  <view wx:for="{{groups}}" wx:key="date" wx:for-item="group" class="date-group">
+    <view wx:for="{{group.matches}}" wx:key="id" class="result-card">
+      <view class="date-label">{{group.date}}</view>
+      <navigator class="result-row" hover-class="row-active" url="/pages/results/detail?id={{item.id}}">
+        <text class="team-name">{{item.homeName}}</text>
+        <view class="result-score"><text class="{{item.scoreHome > item.scoreAway ? 'winner' : ''}}">{{item.scoreHome}}</text> : <text class="{{item.scoreAway > item.scoreHome ? 'winner' : ''}}">{{item.scoreAway}}</text></view>
+        <text class="team-name away-name">{{item.awayName}}</text>
+        <view class="arrow" aria-hidden="true"></view>
+      </navigator>
+      <navigator wx:if="{{item.mvp}}" class="result-mvp" hover-class="row-active"
+        url="/pages/results/player?id={{item.mvp.id}}" aria-label="查看本场 MVP {{item.mvp.nickname}}的球员档案">
+        <image wx:if="{{item.mvp.avatar}}" class="avatar result-avatar" mode="aspectFill"
+          src="{{item.mvp.avatar}}" data-id="{{item.mvp.id}}" data-src="{{item.mvp.avatar}}" binderror="onMvpAvatarError" />
+        <view wx:else class="avatar result-avatar">{{item.mvpInitial}}</view>
+        <text class="winner-name">{{item.mvp.nickname}}</text>
+        <text class="match-mvp">本场 MVP</text>
+        <view class="arrow" aria-hidden="true"></view>
+      </navigator>
+    </view>
+  </view>
+  <view wx:if="{{loading}}" class="status">正在加载比赛…</view>
+  <view wx:elif="{{error}}" class="status">
+    <view>赛果加载失败</view>
+    <button class="retry" bindtap="retry">重新加载</button>
+  </view>
+  <view wx:elif="{{!matches.length}}" class="status">暂无已完成的比赛</view>
+  <button wx:elif="{{nextOffset !== null}}" class="retry more" bindtap="loadMore">加载更多</button>
+</view>
