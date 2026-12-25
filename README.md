@@ -39,6 +39,18 @@
 - 球员关联绑定
 - 球衣号码 / 位置 / 身份信息展示
 
+## 独立网页版
+
+`web/` 提供球员、球队、比赛与技术统计查询，管理员可以录入比赛日期、队伍和总比分。网页使用 CloudBase 用户名密码登录，业务接口只允许已配置 UID 的账号访问。网页和小程序使用同一套生产比赛数据。
+
+在 `web/.env.local` 中设置 `VITE_CLOUDBASE_ENV` 和 `VITE_API_BASE`，例如 `https://<HTTP 网关域名>/basketball-api`。运行 `npm ci --prefix web`、`npm test --prefix web` 和 `npm run build --prefix web`，将 `web/dist/` 部署到静态网站托管的 `/basketball/`。
+
+`cloudfunctions/basketballWebApi/` 是 Node.js 事件函数。配置 `BASKETBALL_ENV`、`BASKETBALL_ADMIN_IDS`、`BASKETBALL_READER_IDS` 和 `BASKETBALL_WEB_ORIGINS`，后面三项使用逗号分隔。通过 HTTP 网关将 `/basketball-api` 指向该函数，并开启身份认证和路径透传。网页只调用业务接口，浏览器用户对数据库 HTTP 接口的直接访问由网关策略拒绝。
+
+### 短信验证码登录
+
+配置好 [CloudBase 短信服务商](https://docs.cloudbase.net/authentication-v2/auth/custom-sms-provider)并开启手机号登录后，构建网页时设置 `VITE_PHONE_LOGIN_ENABLED=true`。用户首次用账号密码登录，在「登录设置」验证并绑定中国大陆手机号。之后可用短信验证码登录同一账号，球队权限继续按原 UID 生效。
+
 ## 技术栈
 
 | 层级 | 技术 |

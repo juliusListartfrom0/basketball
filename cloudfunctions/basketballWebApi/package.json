@@ -1,0 +1,9 @@
+{
+  "name": "basketball-web-api",
+  "private": true,
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "4.2.1"
+  }
+}
