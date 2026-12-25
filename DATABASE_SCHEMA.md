@@ -107,6 +107,8 @@
 
 > 已发布的赛前比赛使用 `status=finalized`、`matchStatus=scheduled` 和 `preGame.published=true`。仅有候选名单时保持分组未锁定，正选和技术统计数组为空，不写比分、胜负、MVP 或 `player_match_stats`。候补身份不由星级或数组顺序推断。星级只属于本场，不更新球员档案的能力或赛后评分。
 >
+> 分组确认后，`isGroupingLocked=true`，`grouping.teams` 中每队包含 `teamName` 和 `playerIds`。本场两队完整覆盖公示名单且不重复，每队至少 5 人。查询接口仅返回队名与公示球员 ID，起止时间合并为展示时段。正式分组不代表已出场，模拟阵容只保留在当前页面。
+>
 > 评分开关当前内嵌在 `matches.ratingSession`，没有独立 `match_rating_sessions` 集合；若未来需要按场次扩展更多评分配置，可再迁移为独立集合。
 
 ---

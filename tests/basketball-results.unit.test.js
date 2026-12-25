@@ -57,6 +57,27 @@ test('scheduled rosters are explicitly published and separate from completed sta
   expect(mockCollection.mock.calls.map(call => call[0])).toEqual(['matches', 'players']);
 });
 
+test('schedule returns the time range and only complete locked team rosters', async () => {
+  const candidates = Array.from({ length: 21 }, (_, i) => ({ playerId: 'p' + i, stars: 3 }));
+  const ids = candidates.map(c => c.playerId);
+  const a = { teamName: '金毛队', playerIds: ids.slice(0, 11), notes: 'private' };
+  const b = { teamName: 'pann队', playerIds: ids.slice(11) };
+  const game = { ...finished, matchStatus: 'scheduled', startTime: '14:00', endTime: '17:00',
+    location: '上海GBA SKY篮球馆', isGroupingLocked: true, grouping: { teams: [a, b] },
+    preGame: { published: true, candidates } };
+  const people = query(ids.map(_id => ({ _id, nickname: _id })));
+  const matches = query([game, { ...game, _id: 'pending', isGroupingLocked: false, endTime: '' },
+    { ...game, _id: 'invalid', grouping: { teams: [a, a] } },
+    { ...game, _id: 'incomplete', grouping: { teams: [a, { ...b, playerIds: b.playerIds.slice(1) }] } }]);
+  mockCollection.mockImplementation(name => name === 'matches' ? matches : people);
+  const { games } = await main({ action: 'schedule' });
+  expect(games[0]).toMatchObject({ time: '14:00–17:00', location: game.location });
+  expect(games[0].teams).toEqual([a, b].map(t => ({ name: t.teamName, playerIds: t.playerIds })));
+  expect(games[1].time).toBe('14:00');
+  expect(games.slice(1).every(g => !g.teams)).toBe(true);
+  expect(JSON.stringify(games)).not.toContain('private');
+});
+
 test('schedule ignores invalid, duplicate and missing candidate identities and refuses invalid queries', async () => {
   const games = query([{ ...finished, matchStatus: 'scheduled', preGame: { published: true, candidates: [
     { playerId: 'known', stars: 3 }, { playerId: 'known', stars: 5 }, { playerId: 'gone', stars: 2 },

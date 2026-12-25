@@ -151,12 +151,27 @@ async function resolveDefaultAvatars(players) {
   });
 }
 
-// A published candidate list is independent of grouping, appearances and fan ratings.
+// Expose only a complete, locked split of the published players. Never send the raw snapshot.
+function publishedTeams(row, candidates) {
+  const teams = row.grouping?.teams;
+  if (row.isGroupingLocked !== true || !Array.isArray(teams) || teams.length !== 2) return;
+  const remaining = new Set(candidates.map(c => c.id));
+  const result = [];
+  for (const team of teams) {
+    const name = cleanText(team?.teamName);
+    if (!name || !Array.isArray(team.playerIds) || team.playerIds.length < 5) return;
+    if (!team.playerIds.every(id => remaining.delete(id))) return;
+    result.push({ name, playerIds: team.playerIds });
+  }
+  if (!remaining.size) return result;
+}
+
 async function schedule(id, offset) {
   const filter = { status: 'finalized', matchStatus: 'scheduled', 'preGame.published': true };
   if (id) filter._id = id;
   const { data } = await db.collection('matches').where(filter)
-    .field({ _id: true, status: true, matchStatus: true, matchDate: true, location: true, startTime: true, preGame: true })
+    .field({ _id: true, status: true, matchStatus: true, matchDate: true, location: true, startTime: true,
+      endTime: true, preGame: true, isGroupingLocked: true, grouping: true })
     .orderBy('matchDate', 'asc').orderBy('_id', 'asc').skip(offset).limit(pageSize + 1).get();
   const games = [];
   const ids = new Set();
@@ -172,9 +187,11 @@ async function schedule(id, offset) {
       ids.add(entry.playerId);
       candidates.push({ id: entry.playerId, stars: entry.stars, captain: entry.captain === true });
     }
+    const start = cleanText(row.startTime);
+    const end = cleanText(row.endTime);
     games.push({
       id: row._id, date: row.matchDate, title: cleanText(plan.title) || '早鸟篮球赛',
-      time: cleanText(row.startTime), location: cleanText(row.location),
+      time: start && end ? start + '–' + end : start, location: cleanText(row.location),
       capacity: count(plan.capacity) || 20, candidates
     });
   }
@@ -186,8 +203,11 @@ async function schedule(id, offset) {
     players.push(...rows.map(profile));
   }
   const signed = new Map((await resolveDefaultAvatars(players)).map(p => [p.id, p]));
+  const byId = new Map(data.map(row => [row._id, row]));
   for (const game of games) {
     game.candidates = game.candidates.filter(c => signed.has(c.id)).map(c => ({ ...signed.get(c.id), ...c }));
+    const teams = publishedTeams(byId.get(game.id), game.candidates);
+    if (teams) game.teams = teams;
   }
   return { ok: true, games, nextOffset: data.length > pageSize ? offset + pageSize : null };
 }

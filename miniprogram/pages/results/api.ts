@@ -56,6 +56,7 @@ export interface ScheduledGame {
   time: string;
   location: string;
   capacity: number;
+  teams?: Array<{ name: string; playerIds: string[] }>;
   candidates: Candidate[];
 }
 

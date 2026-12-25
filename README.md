@@ -34,7 +34,7 @@
 4. 将原始业务集合设为仅管理端读写，关闭小程序对旧评分和批量导入云函数的调用。上传前确认小程序可查看已完成的赛果，且独立网页仍通过管理端函数访问数据。
 5. 上传小程序后，在微信公众平台核对「工具 → 信息查询」类目、功能简介和隐私保护指引，再提交版本审核。入口为 `pages/results/list`。
 
-赛果查询仅接受 `matches.status` 为 `finalized` 且 `matchStatus` 为 `finished` 的比赛。早期已锁定且有比分的记录允许缺省 `matchStatus`。赛前查询使用 `basketballBrowse` 的 `schedule` 操作，仅展示 `finalized`、`scheduled` 且 `preGame.published` 为真的场次。先部署云函数，再发布小程序。草稿和进行中场次均不显示。
+赛果查询仅接受 `matches.status` 为 `finalized` 且 `matchStatus` 为 `finished` 的比赛。早期已锁定且有比分的记录允许缺省 `matchStatus`。赛前查询使用 `basketballBrowse` 的 `schedule` 操作，仅展示 `finalized`、`scheduled` 且 `preGame.published` 为真的场次。查询接口将起止时间合并为时段，在分组已锁定且两队完整覆盖公示名单后返回队名与球员 ID。先部署云函数，再发布小程序。草稿和进行中场次均不显示。
 
 ## 测试
 
