@@ -9,7 +9,7 @@ function historyView(row: PlayedMatch) {
 
 Page({
   data: {
-    entries: [] as Array<{ id: string; dateLabel: string; title: string; player: StarPlayer }>,
+    entries: [] as Array<{ id: string; dateLabel: string; title: string; time: string; location: string; player: StarPlayer }>,
     scheduleError: false,
     profile: null as ReturnType<typeof playerView> | null,
     matches: [] as ReturnType<typeof historyView>[],
@@ -32,7 +32,7 @@ Page({
       const entries = [];
       for (const game of (await listSchedule()).map(gameView)) {
         const player = game.candidates.find(p => p.id === this.playerId);
-        if (player) entries.push({ id: game.id, title: game.title, dateLabel: game.dateLabel, player });
+        if (player) entries.push({ id: game.id, title: game.title, dateLabel: game.dateLabel, time: game.time, location: game.location, player });
       }
       this.setData({ entries, scheduleError: false });
     } catch {

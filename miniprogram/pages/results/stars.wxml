@@ -1,3 +1,9 @@
+<template name="fixture">
+  <view class="meta">
+    <view class="fixture-item"><view class="clock"></view>{{game.time || '时间待定'}}</view>
+    <view class="fixture-item"><view class="pin"></view>{{game.location || '场馆待定'}}</view>
+  </view>
+</template>
 <template name="stars">
   <view class="stars" aria-label="{{player.stars}}星"><text>{{player.gold}}</text><text class="unlit">{{player.grey}}</text></view>
 </template>
@@ -8,6 +14,7 @@
       <text class="muted">{{game.dateLabel}}</text>
     </view>
     <view class="inline star-rating"><template is="stars" data="{{player:player}}"/><text>{{player.stars}} 星</text></view>
-    <view class="muted">{{game.title}} · {{player.captain ? '已确定担任队长' : '候选名单，正选待确认'}}</view>
+    <view class="muted">{{game.title}} · {{player.teamName || (player.captain ? '已确定担任队长' : '候选名单，正选待确认')}}</view>
+    <template wx:if="{{game.time || game.location}}" is="fixture" data="{{game:game}}" />
   </view>
 </template>

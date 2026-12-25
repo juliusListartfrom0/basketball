@@ -19,7 +19,7 @@
     <button wx:if="{{scheduleError}}" class="retry" bindtap="loadSchedule">重新加载赛前名单</button>
     <view wx:for="{{entries}}" wx:key="id" class="upcoming" data-id="{{item.id}}" role="button" bindtap="openGame" hover-class="row-active">
       <template is="match-star" data="{{game:item,player:item.player}}" />
-      <view class="all-stars">查看本场全部星级　›</view>
+      <view class="all-stars">{{item.player.teamName ? '查看分组与上场模拟' : '查看本场全部星级'}}　›</view>
     </view>
   </view>
   <view class="rows section">

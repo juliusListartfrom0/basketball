@@ -4,8 +4,13 @@ import { promisify } from "util";
 const run = promisify(execFile);
 const live = process.env.RESULTS_E2E_PROJECT ? describe : describe.skip;
 const project = process.env.RESULTS_E2E_PROJECT || process.cwd();
+let nextCallAt = 0;
 
 async function ide(tool: string, ...args: string[]) {
+  // WeChat DevTools limits automation to 60 calls per minute per AppID.
+  const delay = nextCallAt - Date.now();
+  if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+  nextCallAt = Date.now() + 1100;
   const { stdout } = await run("wechatide", ["-c", "Codex", tool, "--project", project, ...args], { timeout: 30000 })
     .catch(error => { throw new Error(error.stdout || error.message); });
   const reply = JSON.parse(stdout.slice(stdout.indexOf("{")));
@@ -40,7 +45,8 @@ function tap(selector: string) {
 live("赛果与球员线上只读联调", () => {
   test("公示的赛前名单独立于赛果，详情与首页一致", async () => {
     await go("reLaunch", "/pages/results/list");
-    type Game = { id: string; candidates: Array<{ id: string; stars: number; captain: boolean }> };
+    type Game = { id: string; time: string; location: string; grouped: boolean;
+      candidates: Array<{ id: string; stars: number; captain: boolean }> };
     let games: Game[] = [];
     for (let i = 0; i < 12; i++) {
       if (!await data("scheduleLoading", ".page-title")) break;
@@ -55,8 +61,40 @@ live("赛果与球员线上只读联调", () => {
     const detail: Game = await data("game", ".game-roster");
     const list = (g: Game) => g.candidates.map(c => [c.id, c.stars, c.captain]);
     expect(list(detail)).toEqual(list(game));
+    expect([detail.time, detail.location]).toEqual([game.time, game.location]);
     expect(new Set(detail.candidates.map(c => c.id)).size).toBe(detail.candidates.length);
     expect(detail.candidates.every(c => [2, 3, 4, 5].includes(c.stars))).toBe(true);
+  });
+
+  test("分组后可切换限星、清空模拟，重新进入不会保留上场阵容", async () => {
+    await go("reLaunch", "/pages/results/list");
+    await waitForPage("list");
+    for (let i = 0; i < 12; i++) {
+      if (!await data("scheduleLoading", ".page-title")) break;
+    }
+    const games: Array<{ id: string; grouped: boolean }> = await data("games", ".page-title");
+    const game = games.find(g => g.grouped);
+    if (!game) return;
+    const url = "/pages/results/scheduled?id=" + game.id;
+    await go("navigateTo", url);
+    await waitForPage("scheduled");
+    await tap(".simulate");
+    const initial = await data("lineup.slots", ".pitch");
+    const limits = await data("board.sides", ".score");
+    await tap('.period[data-period="5"]');
+    expect(await data("lineup.slots", ".pitch")).toEqual(initial);
+    expect((await data("board.sides", ".score")).map((t: {limit: number}) => t.limit))
+      .toEqual(limits.map((t: {limit: number}) => t.limit + 2));
+    await tap(".reset");
+    expect(await data("board.empty", ".pitch")).toBe(true);
+    await tap(".bench");
+    expect(await data("board.empty", ".pitch")).toBe(false);
+    await go("navigateBack");
+    await waitForPage("list");
+    await go("navigateTo", url);
+    await waitForPage("scheduled");
+    expect(await data("lineup.slots", ".simulate")).toEqual(initial);
+    expect(await data("lineup.period", ".simulate")).toBe(1);
   });
 
   test("赛果中的 MVP 头像和昵称均直达该球员档案", async () => {

@@ -1,0 +1,104 @@
+<template name="face">
+  <image wx:if="{{p.avatar && broken[p.id] !== 'initial'}}" class="avatar photo" src="{{broken[p.id] || p.avatar}}" mode="aspectFill" binderror="avatarError" data-src="{{broken[p.id] || p.avatar}}" data-id="{{p.id}}" />
+  <view wx:else class="avatar photo">{{p.initial}}</view>
+</template>
+
+<template name="line-person">
+  <template is="face" data="{{p:p,broken:broken}}" />
+  <view class="nick">{{p.label}}<text wx:if="{{p.captain}}" class="captain" aria-label="队长">C</text></view>
+  <view class="rank" aria-label="{{p.stars}}星">{{p.stars}}<text>★</text></view>
+</template>
+
+<template name="grouped">
+  <block wx:if="{{tab === 0}}">
+    <view class="duel split">
+      <image class="court-lines" mode="aspectFill" src="/images/court.svg" />
+      <view wx:for="{{game.teams}}" wx:key="name" class="team-title">
+        <template wx:if="{{item.captain}}" is="face" data="{{p:item.captain, broken:broken}}" />
+        <view class="strong">{{item.name}}</view><text>{{item.players.length}} 人　·　共 {{item.total}} 星</text>
+      </view>
+      <view class="versus">VS</view>
+    </view>
+    <view class="between allowance">
+      <text wx:if="{{game.bonusTeam}}">10 人的 <text class="teal strong">{{game.bonusTeam}}每节上限加 1 星</text></text>
+      <text wx:else>本场已完成分组</text>
+      <view class="link" role="button" data-tab="2" bindtap="tabChange">看规则　›</view>
+    </view>
+    <view class="panel split">
+      <view class="side" wx:for="{{game.teams}}" wx:for-item="team" wx:key="name">
+        <view class="between side-name"><text class="strong">{{team.name}}</text>{{team.players.length}} 人</view>
+        <view wx:for="{{team.players}}" wx:key="id" class="member" role="button" data-id="{{item.id}}" bindtap="openPlayer" hover-class="row-active">
+          <template is="line-person" data="{{p:item,broken:broken}}" />
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{tab === 1}}">
+    <view class="periods">
+      <view wx:for="{{periods}}" wx:key="*this" class="period {{lineup.period === item ? 'active' : ''}}" role="button" aria-pressed="{{lineup.period === item}}" data-period="{{item}}" bindtap="selectPeriod">第{{item}}节</view>
+    </view>
+    <view class="panel">
+      <view class="split">
+        <view wx:for="{{board.sides}}" wx:key="name" class="side score {{item.over ? 'over' : ''}}">
+          <view class="between"><text class="strong">{{item.name}}</text><text class="muted">{{item.count}} / 5 人</text></view>
+          <view class="total"><text>{{item.total}}</text> / {{item.limit}} 星</view>
+          <view class="remaining {{item.count === 5 ? 'teal' : ''}}">{{item.status}}</view>
+        </view>
+      </view>
+      <view class="pitch split">
+        <image class="court-lines" mode="scaleToFill" src="/images/court.svg" />
+        <view wx:for="{{board.sides}}" wx:for-item="side" wx:key="name" class="half {{side.target ? 'target' : ''}}">
+          <view wx:for="{{side.court}}" wx:key="slot" class="spot spot-{{item.slot}}">
+            <view wx:if="{{item.player}}" class="spot-player" role="button" aria-label="{{side.name}}{{item.player.label}}{{item.player.stars}}星，{{side.target ? '换人' : '下场'}}" bindtap="pick" data-id="{{item.player.id}}">
+              <view class="marker">
+                <template is="face" data="{{p:item.player,broken:broken}}" />
+                <text>{{item.player.stars}}</text>
+              </view>
+              <view>{{item.player.label}}</view>
+            </view>
+            <block wx:else><view class="vacant">+</view>待上场</block>
+          </view>
+        </view>
+      </view>
+      <view class="between hint">
+        <text wx:if="{{lineup.pending}}">用 {{board.pendingName}} 换下本队哪位球员？</text>
+        <text wx:else>{{lineup.example ? '示例阵容 · ' : ''}}点场上球员下场，点替补{{board.empty ? '上场' : '换人'}}</text>
+        <view class="link reset" bindtap="resetCourt" role="button">{{lineup.pending ? '取消' : board.empty ? '试用示例' : '清空两队'}}</view>
+      </view>
+    </view>
+    <view class="between bench-title"><text class="strong">替补席</text><text class="muted">切换节次保留阵容，重新核星</text></view>
+    <view class="panel split">
+      <view class="side" wx:for="{{board.sides}}" wx:for-item="side" wx:key="name">
+        <view class="between side-name"><text class="strong">{{side.name}}</text>替补 {{side.bench.length}} 人</view>
+        <view wx:for="{{side.bench}}" wx:key="id" class="member bench {{item.id === lineup.pending ? 'picked' : ''}}" role="button" bindtap="pick" data-id="{{item.id}}" aria-pressed="{{item.id === lineup.pending}}">
+          <template is="line-person" data="{{p:item,broken:broken}}" />
+          <text class="action">{{item.id === lineup.pending ? '✓' : side.count === 5 ? '⇄' : '+'}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="panel">
+      <view class="rule">
+        <view class="strong">场上 5 人的星数上限</view>
+        <view class="bonus"><view class="teal strong">11 人对 10 人时，10 人队每节多 1 星额度。</view>两队仍各上 5 人，球员个人星级不变。</view>
+      </view>
+      <view class="quota">
+        <view><view>节次</view><view>第 1–4 节</view><view>第 5 节</view></view>
+        <view wx:for="{{game.teams}}" wx:key="name" class="side {{item.bonus ? 'extra' : ''}}">
+          <view>{{item.name}}<text class="muted">{{item.players.length}} 人{{item.bonus ? ' · 含加星' : ''}}</text></view>
+          <view class="number">{{item.regular}} 星</view><view class="number">{{item.final}} 星</view>
+        </view>
+      </view>
+    </view>
+    <view class="panel rule-list">
+      <view class="rule"><view class="strong">五节总分制</view><view class="copy">每节 20 分钟，五节得分相加。换人后，按当时在场的 5 名球员重新计算星数。</view></view>
+      <view class="rule"><view class="strong">每超 1 星，对方加 6 分</view><view class="copy"><text wx:if="{{game.bonusTeam}}">例如第 1 节两队都上 18 星，11 人队超 1 星，{{game.bonusTeam}}符合上限。</text>非故意、及时纠正且未得利，可免罚。</view></view>
+      <view class="rule"><view class="strong">本场 {{game.candidates.length}} 人已分队</view><view class="copy">{{game.teams[0].name}} {{game.teams[0].players.length}} 人，{{game.teams[1].name}} {{game.teams[1].players.length}} 人。C 代表队长。星级只用于本场排阵，与赛后评分无关。</view></view>
+    </view>
+  </block>
+  <button wx:if="{{tab !== 1}}" class="simulate" data-tab="1" bindtap="tabChange">模拟上场阵容　→</button>
+  <view class="note privacy">所有人都能试排两队，退出本页后不保存</view>
+</template>

@@ -45,3 +45,4 @@
 .primary { width: 100% !important; margin: 30rpx 0 0; padding: 0; background: var(--primary-color); color: white; border-radius: 24rpx; font-size: 28rpx; line-height: 92rpx; }
 .primary::after { border: none; }
 .explain { line-height: 1.7; margin: 22rpx 0; }
+.group-hero { background: linear-gradient(115deg,#103fc6,#1652f0 50%,#086959 50%,#0d897d); }

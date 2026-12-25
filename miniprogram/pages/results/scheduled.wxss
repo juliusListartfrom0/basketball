@@ -1,4 +1,5 @@
 @import "./stars.wxss";
+@import "./grouped.wxss";
 .card { padding: 28rpx; border-radius: 28rpx; margin-top: 26rpx; background: white; border: 1rpx solid #e5ecf6; }
 .calendar { flex: none; width: 108rpx; padding: 14rpx 0; background: #eaf1ff; color: var(--primary-color); border-radius: 22rpx; margin-right: 12rpx; text-align: center; font-size: 22rpx; }
 .calendar text { display: block; font: 700 48rpx/1.1 "DIN Alternate","PingFang SC",sans-serif; }

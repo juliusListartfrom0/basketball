@@ -10,7 +10,7 @@
       <view class="boss" role="button" data-id="{{item.id}}" bindtap="showPlayer">
         <template is="portrait-mini" data="{{p:item,broken:broken}}" />
         <text class="badge">队长</text>
-        <text class="boss-name">{{item.nickname}}</text>
+        <text class="boss-name">{{item.teamName || item.nickname}}</text>
         <template is="stars" data="{{player:item}}" />
       </view>
     </block>
@@ -18,20 +18,24 @@
   </view>
 </template>
 <block wx:if="{{game}}">
-  <view wx:if="{{mode === 'hero'}}" class="hero">
+  <view wx:if="{{mode === 'hero'}}" class="hero {{game.grouped ? 'group-hero' : ''}}">
     <image class="court" src="/images/court.svg" mode="aspectFill" />
     <view class="hero-body">
-      <view class="between"><text class="strong">{{first ? '下一场 · ' : ''}}{{game.title}}</text><text class="pending">未开始</text></view>
+      <view class="between"><text class="strong">{{first ? '下一场 · ' : ''}}{{game.title}}</text><text class="pending">{{game.grouped ? '已分组' : '未开始'}}</text></view>
       <navigator class="date" url="/pages/results/scheduled?id={{game.id}}">{{game.dateLabel}} <text>{{game.weekday}}</text></navigator>
       <template is="duel" data="{{game:game,broken:broken}}" />
-      <view class="meta"><view class="clock"></view>{{game.time || '时间待定'}}<text class="separator"> | </text><view class="pin"></view>{{game.location || '场馆待定'}}</view>
+      <template is="fixture" data="{{game:game}}" />
       <navigator class="open between" url="/pages/results/scheduled?id={{game.id}}" hover-class="row-active">
-        <text class="strong">查看本场星级</text><view class="inline"><text class="muted">{{game.candidates.length}} 人候选</text><text>→</text></view>
+        <text class="strong">{{game.grouped ? '两队名单与上场模拟' : '查看本场星级'}}</text><view class="inline"><text class="muted" wx:if="{{game.grouped}}">{{game.teams[0].players.length}} 对 {{game.teams[1].players.length}}</text><text wx:else class="muted">{{game.candidates.length}} 人候选</text><text>→</text></view>
       </navigator>
     </view>
   </view>
   <template wx:elif="{{mode === 'captains'}}" is="duel" data="{{game:game,broken:broken}}" />
   <block wx:else>
+    <navigator wx:if="{{game.grouped}}" class="match-star" url="/pages/results/scheduled?id={{game.id}}">
+      <view class="between"><text class="strong">{{game.title}}</text>两队名单与上场模拟　›</view>
+      <template is="fixture" data="{{game:game}}" />
+    </navigator>
     <view class="filters">
       <view class="star-search">
         <view class="magnify"></view>
@@ -46,6 +50,7 @@
     </view>
     <view class="between roster-info">
       <text wx:if="{{term || tier}}">找到 {{visible.length}} 人</text>
+      <text wx:elif="{{game.grouped}}">{{game.candidates.length}} 人已分组</text>
       <text wx:else>{{game.candidates.length}} 人候选 · 正选 {{game.capacity}} 席 · 候补 {{game.reserve}} 席</text>
       <view bindtap="showHelp" role="button" class="help">星级说明</view>
     </view>
@@ -54,14 +59,14 @@
         <template is="portrait-mini" data="{{p:item,broken:broken}}" />
         <view class="candidate-name">
           <view class="inline"><text class="strong">{{item.nickname}}</text><text wx:if="{{item.captain}}" class="cap-label">队长</text></view>
-          <view class="muted">{{item.positionLabel}}<text wx:if="{{item.position}}"> · {{item.position}}</text></view>
+          <view class="muted">{{item.teamName ? item.teamName + " · " : ""}}{{item.positionLabel}}<text wx:if="{{item.position}}"> · {{item.position}}</text></view>
         </view>
         <view class="rating"><template is="stars" data="{{player:item}}"/><view class="muted">{{item.stars}} 星</view></view>
         <view class="arrow"></view>
       </view>
       <view wx:if="{{!visible.length}}" class="status">没有符合条件的球员<button class="retry" bindtap="reset">清除筛选</button></view>
     </view>
-    <view class="note">本场星级仅用于选人及上场限星。候补人选待确认。</view>
+    <view class="note">本场星级仅用于选人及上场限星。{{game.grouped ? '' : '候补人选待确认。'}}</view>
   </block>
 
   <block wx:if="{{selected || help}}">
@@ -84,7 +89,8 @@
       <block wx:else>
         <view class="note">{{game.dateLabel}} · {{game.title}}</view>
         <view class="explain">星级分为二至五星，仅用于本场分组和上场限星。历史 MVP 徽章与本场星级独立展示。</view>
-        <view class="explain">本场有 {{game.candidates.length}} 人候选，正选 {{game.capacity}} 席。按报名及背靠背规则确定候补，确认正选后重新核星。</view>
+        <view wx:if="{{game.grouped}}" class="explain">本场已分为 {{game.teams[0].name}} 和 {{game.teams[1].name}}。{{game.bonusTeam ? game.bonusTeam + '每节上限加 1 星。' : ''}}</view>
+        <view wx:else class="explain">本场有 {{game.candidates.length}} 人候选，正选 {{game.capacity}} 席。按报名及背靠背规则确定候补，确认正选后重新核星。</view>
         <button class="primary" bindtap="close">知道了</button>
       </block>
     </view>
