@@ -39,6 +39,12 @@
 - 球员关联绑定
 - 球衣号码 / 位置 / 身份信息展示
 
+## 赛程和赛果查询接口
+
+将 `cloudfunctions/basketballResults` 部署为 `basketballBrowse`，用于查询赛程、赛果、球员档案和参赛记录。字段说明见 [数据库文档](./DATABASE_SCHEMA.md)。
+
+赛果查询仅接受 `matches.status` 为 `finalized` 且 `matchStatus` 为 `finished` 的比赛。早期已锁定且有比分的记录允许缺省 `matchStatus`。赛前查询使用 `basketballBrowse` 的 `schedule` 操作，仅展示 `finalized`、`scheduled` 且 `preGame.published` 为真的场次。先部署云函数，再发布小程序。草稿和进行中场次均不显示。
+
 ## 独立网页版
 
 `web/` 提供球员、球队、比赛与技术统计查询，管理员可以录入比赛日期、队伍和总比分。网页使用 CloudBase 用户名密码登录，业务接口只允许已配置 UID 的账号访问。网页和小程序使用同一套生产比赛数据。

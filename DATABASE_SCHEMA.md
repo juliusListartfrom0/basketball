@@ -87,6 +87,9 @@
 | `playerStats` | Array | 单场球员技术统计 |
 | `grouping` | Object | 本场两队分组快照 |
 | `selectedPlayerIds` | Array\<String\> | 参赛球员 ID 列表 |
+| `preGame` | Object | 可选的赛前公示，含比赛名称 `title`、发布开关 `published`、名单版本 `version`、正选容量 `capacity` 及候选数组 `candidates` |
+| `preGame.candidates[]` | Object | 每人一条，含 `playerId`、本场整数星级 `stars`（2–5）、队长标记 `captain`。队长身份不决定分队或选人顺序 |
+| `mvpPlayerId` | String | 本场最佳球员对应的 `players._id`，未评选时留空。获奖球员档案的 `isMvp` 用于展示历史荣誉徽章 |
 | `highlights` | String | 比赛备注 |
 | `isGroupingLocked` | Boolean | 分组是否已锁定 |
 | `ratingSession` | Object | 评分开关（可选，不存在表示兼容开放） |
@@ -102,6 +105,8 @@
 }
 ```
 
+> 已发布的赛前比赛使用 `status=finalized`、`matchStatus=scheduled` 和 `preGame.published=true`。仅有候选名单时保持分组未锁定，正选和技术统计数组为空，不写比分、胜负、MVP 或 `player_match_stats`。候补身份不由星级或数组顺序推断。星级只属于本场，不更新球员档案的能力或赛后评分。
+>
 > 评分开关当前内嵌在 `matches.ratingSession`，没有独立 `match_rating_sessions` 集合；若未来需要按场次扩展更多评分配置，可再迁移为独立集合。
 
 ---
@@ -116,12 +121,13 @@
 | `nickname` | String | 昵称（显示名称）|
 | `realName` | String | 真实姓名 |
 | `position` | String | 场上位置 (PG/SG/SF/PF/C) |
-| `age` | Number | 年龄 |
-| `birthday` | Date | 生日 |
+| `age` | Number | 没有生日和出生年份时使用的已报年龄 |
+| `birthday` | Date | 完整生日，球员查询接口按北京时间计算周岁，不下发日期 |
+| `birthYear` | Number | 只知道出生年份时填写四位年份，界面显示年份，不推算周岁 |
 | `height` | Number | 身高 (cm) |
 | `weight` | Number | 体重 (kg) |
 | `avatar` | String | 头像 URL（支持 GIF，可为空）|
-| `isMvp` | Boolean | 是否为 MVP 球员（默认 false，影响头像特效展示）|
+| `isMvp` | Boolean | 曾明确获得比赛 MVP 时设为 true，名单和档案显示头像徽章。未填写时按 false 处理 |
 | `createdAt` | Date | 创建时间 |
 | `updatedAt` | Date | 更新时间 |
 
